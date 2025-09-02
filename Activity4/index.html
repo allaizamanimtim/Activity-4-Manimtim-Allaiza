@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Form at Modal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .shake {
+      animation: shake 0.3s;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input, select, button {
+      width: 100%;
+      margin: 5px 0 15px;
+      padding: 8px;
+    }
+
+    .submitted-box {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h2>Press Ctrl + Alt + N to open the form</h2>
+
+  
+  <div class="modal" id="formModal">
+    <div class="modal-content" id="formBox">
+      <h3>Fill Form</h3>
+      <form id="userForm">
+        <label>Name:</label>
+        <input type="text" id="name" required>
+
+        <label>Age:</label>
+        <input type="number" id="age" required>
+
+        <label>Gender:</label>
+        <select id="gender" required>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <div id="otherField" style="display:none;">
+          <label>Please specify:</label>
+          <input type="text" id="specify">
+        </div>
+
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <div class="submitted-box" id="submittedData">
+    <h3>Submitted Data:</h3>
+    <p><b>Name:</b> <span id="outName"></span></p>
+    <p><b>Age:</b> <span id="outAge"></span></p>
+    <p><b>Gender:</b> <span id="outGender"></span></p>
+  </div>
+
+  <div id="savedPopup" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#000;padding:16px 32px;border-radius:8px;font-size:1.1em;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.15);border:1px solid #ccc;">
+    Saved
+  </div>
+
+  <script>
+    const modal = document.getElementById("formModal");
+    const formBox = document.getElementById("formBox");
+    const form = document.getElementById("userForm");
+    const gender = document.getElementById("gender");
+    const otherField = document.getElementById("otherField");
+
+    
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.altKey && e.key === "n") {
+        modal.style.display = "flex";
+      }
+
+      
+      if (e.key === "Escape" && modal.style.display === "flex") {
+        form.reset();
+        otherField.style.display = "none"; 
+      }
+    });
+
+    
+    gender.addEventListener("change", () => {
+      if (gender.value === "Other") {
+        otherField.style.display = "block";
+      } else {
+        otherField.style.display = "none";
+      }
+    });
+
+    
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const age = document.getElementById("age").value;
+      let genderVal = gender.value;
+
+      if (genderVal === "Other") {
+        const specify = document.getElementById("specify").value;
+        if (!specify) {
+          formBox.classList.add("shake");
+          setTimeout(() => formBox.classList.remove("shake"), 300);
+          return;
+        }
+        genderVal = specify;
+      }
+
+      const data = { name, age, gender: genderVal };
+      localStorage.setItem("formData", JSON.stringify(data));
+
+      document.getElementById("outName").textContent = name;
+      document.getElementById("outAge").textContent = age;
+      document.getElementById("outGender").textContent = genderVal;
+
+      // Show Saved popup
+      const savedPopup = document.getElementById("savedPopup");
+      savedPopup.style.display = "block";
+
+      // Hide popup and close modal after 1 second
+      setTimeout(() => {
+        savedPopup.style.display = "none";
+        modal.style.display = "none";
+      }, 1000);
+
+      form.reset();
+      otherField.style.display = "none";
+    });
+    window.onload = () => {
+      const saved = localStorage.getItem("formData");
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById("outName").textContent = data.name;
+        document.getElementById("outAge").textContent = data.age;
+        document.getElementById("outGender").textContent = data.gender;
+      }
+    };
+  </script>
+</body>
+</html>
